@@ -39,17 +39,33 @@ jobs:
           node -e '
             const fs = require("fs");
             const path = require("path");
-            const angularJson = JSON.parse(fs.readFileSync("angular.json", "utf8"));
-            const projectName = Object.keys(angularJson.projects)[0];
-            const rawOutput = angularJson.projects[projectName].architect.build.options.outputPath;
-            const baseOutDir = typeof rawOutput === "string" ? rawOutput : rawOutput.browser;
-            const browserDir = fs.existsSync(path.join(baseOutDir, "browser"))
-              ? path.join(baseOutDir, "browser")
-              : baseOutDir;
-            const indexFile = path.join(browserDir, "index.html");
-            const fallbackFile = path.join(browserDir, "404.html");
+
+            function findIndexDir(dir) {
+              if (!fs.existsSync(dir)) return null;
+              const entries = fs.readdirSync(dir, { withFileTypes: true });
+              for (const entry of entries) {
+                const fullPath = path.join(dir, entry.name);
+                if (entry.isFile() && entry.name === "index.html") {
+                  return dir;
+                }
+                if (entry.isDirectory()) {
+                  const found = findIndexDir(fullPath);
+                  if (found) return found;
+                }
+              }
+              return null;
+            }
+
+            const outDir = findIndexDir("dist");
+            if (!outDir) {
+              throw new Error("Could not find built index.html inside dist/");
+            }
+
+            const indexFile = path.join(outDir, "index.html");
+            const fallbackFile = path.join(outDir, "404.html");
             fs.copyFileSync(indexFile, fallbackFile);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `path=${browserDir}\n`);
+            console.log("Prepared SPA fallback in:", outDir);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `path=${outDir}\n`);
           '
 
       - name: Upload Pages artifact
