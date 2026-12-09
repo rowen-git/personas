@@ -1,0 +1,61 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Angular app
+        run: npx ng build --configuration production --base-href /personas/
+
+      - name: Prepare SPA fallback and locate output directory
+        id: build_output
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const angularJson = JSON.parse(fs.readFileSync("angular.json", "utf8"));
+            const projectName = Object.keys(angularJson.projects)[0];
+            const rawOutput = angularJson.projects[projectName].architect.build.options.outputPath;
+            const baseOutDir = typeof rawOutput === "string" ? rawOutput : rawOutput.browser;
+            const browserDir = fs.existsSync(path.join(baseOutDir, "browser"))
+              ? path.join(baseOutDir, "browser")
+              : baseOutDir;
+            const indexFile = path.join(browserDir, "index.html");
+            const fallbackFile = path.join(browserDir, "404.html");
+            fs.copyFileSync(indexFile, fallbackFile);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `path=${browserDir}\n`);
+          '
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.build_output.outputs.path }}
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
