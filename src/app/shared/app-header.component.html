@@ -1,0 +1,66 @@
+<header
+  [class.bg-black]="session.stage() === 'continuation'"
+  [class.bg-obsidian]="session.stage() !== 'continuation'"
+  class="shrink-0 space-y-2.5 border-b border-hairline px-5 py-3">
+  <div class="flex items-center justify-between gap-2">
+    <button
+      type="button"
+      (click)="session.goHome()"
+      class="cursor-pointer font-serif text-xl font-medium uppercase tracking-[0.22em] text-ivory transition-colors hover:text-champagne">
+      {{ appTitle() }}
+    </button>
+
+    <div class="flex items-center gap-2">
+      @if (showGems()) {
+        <button
+          type="button"
+          (click)="openGems.emit()"
+          class="flex items-center gap-1.5 border border-champagne/60 bg-velvet px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne transition-colors hover:border-champagne hover:bg-champagne hover:text-obsidian">
+          <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 3h12l4 6-10 12L2 9l4-6z" />
+            <path d="M2 9h20" />
+            <path d="M12 21L8 9l4-6 4 6-4 12z" />
+          </svg>
+          <span>{{ session.gems() }}</span>
+        </button>
+      }
+
+      @if (session.stage() === 'home') {
+        <button
+          type="button"
+          (click)="session.logout()"
+          class="border border-hairline bg-velvet px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.2em] text-muted transition-colors hover:border-champagne hover:text-ivory">
+          Exit
+        </button>
+      } @else if (session.stage() !== 'index') {
+        <button
+          type="button"
+          (click)="resetSession.emit()"
+          class="border border-hairline bg-velvet px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-ivory transition-colors hover:border-champagne hover:text-champagne active:opacity-70">
+          Reset
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (showProgress() && session.stage() !== 'continuation') {
+    <div class="grid grid-cols-6 gap-1.5">
+      @for (st of stages; track st.id; let idx = $index) {
+        <div class="space-y-1">
+          <div
+            class="h-0.5 transition-colors"
+            [class.bg-champagne]="idx === currentStageIndex()"
+            [class.bg-ivory/60]="idx < currentStageIndex()"
+            [class.bg-white/15]="idx > currentStageIndex()"></div>
+          <div
+            class="truncate text-center text-[8px] uppercase tracking-[0.18em]"
+            [class.font-semibold]="idx === currentStageIndex()"
+            [class.text-champagne]="idx === currentStageIndex()"
+            [class.text-muted]="idx !== currentStageIndex()">
+            {{ st.label }}
+          </div>
+        </div>
+      }
+    </div>
+  }
+</header>

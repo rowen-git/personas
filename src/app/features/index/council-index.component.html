@@ -1,0 +1,58 @@
+<section class="flex flex-col gap-5 pb-8 pt-1">
+  @for (persona of personas; track persona.mbti) {
+    <article
+      role="button"
+      tabindex="0"
+      (click)="toggleCard(persona.mbti)"
+      (keydown.enter)="toggleCard(persona.mbti)"
+      (keydown.space)="$event.preventDefault(); toggleCard(persona.mbti)"
+      [attr.aria-pressed]="isFlipped(persona.mbti)"
+      [attr.aria-label]="persona.title + ' — ' + (isFlipped(persona.mbti) ? 'Show cover' : 'Read profile')"
+      class="card-scene aspect-[5/7] w-full cursor-pointer outline-none">
+      <div class="card-inner" [class.is-flipped]="isFlipped(persona.mbti)">
+        <div
+          class="card-face card-front overflow-hidden rounded-[6px] border border-white/10 bg-black shadow-2xl">
+          @if (persona.avatarUrl) {
+            <img
+              [src]="persona.avatarUrl"
+              [alt]="persona.mbti + ' — ' + persona.title"
+              draggable="false"
+              (load)="$any($event.target).style.display = ''"
+              (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/' + persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+              class="pointer-events-none h-full w-full object-cover object-top" />
+          }
+        </div>
+
+        <div
+          class="card-face card-back flex flex-col justify-between overflow-hidden rounded-[6px] border border-white/15 bg-[#0A0A0B] p-7 shadow-2xl">
+          <div class="no-scrollbar flex min-h-0 flex-1 flex-col justify-center gap-6 overflow-y-auto text-center select-text">
+            <div class="space-y-1.5">
+              <p class="text-[10px] font-medium uppercase tracking-[0.34em] text-champagne/80">
+                {{ persona.mbti }}
+              </p>
+              <h2 class="font-serif text-[30px] font-normal leading-tight text-ivory">
+                {{ persona.title }}
+              </h2>
+              <p class="font-serif text-[13px] italic text-ivory/45">
+                {{ persona.lens }}
+              </p>
+            </div>
+
+            <blockquote class="font-serif text-[16px] italic leading-[1.6] text-champagne/95">
+              “{{ persona.philosophy }}”
+            </blockquote>
+
+            <div class="space-y-3.5 text-left">
+              <p class="text-[13px] leading-[1.68] text-ivory/85">
+                {{ persona.personality }}
+              </p>
+              <p class="text-[12.5px] leading-[1.68] text-ivory/55">
+                {{ persona.reasoningStyle }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  }
+</section>

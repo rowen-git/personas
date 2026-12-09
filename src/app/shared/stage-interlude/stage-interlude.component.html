@@ -1,0 +1,71 @@
+<div
+  (click)="proceed()"
+  [class.interlude-backdrop-leave]="leaving()"
+  [class.pointer-events-none]="leaving()"
+  class="absolute inset-0 z-50 flex cursor-pointer flex-col items-center justify-center bg-black px-8 text-center select-none">
+
+  <div
+    [class.interlude-content-enter]="!leaving()"
+    [class.interlude-content-leave]="leaving()"
+    class="flex max-w-sm flex-col items-center">
+    <div class="mb-8 flex h-14 w-14 items-center justify-center text-champagne">
+      @switch (stage()) {
+        @case ('exploration') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="15.5 8.5 13.6 13.6 8.5 15.5 10.4 10.4 15.5 8.5" />
+          </svg>
+        }
+        @case ('development') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5z" />
+            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2.5V5.5z" />
+          </svg>
+        }
+        @case ('comparison') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
+            <path d="M12 4v16" />
+            <path d="M8 20h8" />
+            <path d="M5 7h14" />
+            <path d="M5 7l-2.5 6h5L5 7z" />
+            <path d="M19 7l-2.5 6h5L19 7z" />
+          </svg>
+        }
+        @case ('conclusion') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
+            <polygon points="12 3 3 8 21 8 12 3" />
+            <line x1="6" y1="8" x2="6" y2="17" />
+            <line x1="10" y1="8" x2="10" y2="17" />
+            <line x1="14" y1="8" x2="14" y2="17" />
+            <line x1="18" y1="8" x2="18" y2="17" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+            <line x1="2" y1="20" x2="22" y2="20" />
+          </svg>
+        }
+        @case ('continuation') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+        }
+      }
+    </div>
+
+    <span class="text-[11px] font-medium uppercase tracking-[0.34em] text-champagne/85">
+      {{ chapter().roman }}
+    </span>
+
+    <h2 class="mt-3.5 font-serif text-[40px] font-normal leading-[1.1] tracking-[0.14em] text-ivory">
+      {{ chapter().label }}
+    </h2>
+
+    <p class="mt-2 font-serif text-[18px] italic text-champagne/95">
+      {{ chapter().subtitle }}
+    </p>
+
+    <div class="my-6 h-px w-12 bg-champagne/40"></div>
+
+    <p class="font-sans text-[14px] leading-[1.75] text-ivory/75">
+      {{ chapter().description }}
+    </p>
+  </div>
+</div>

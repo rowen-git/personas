@@ -1,0 +1,92 @@
+<div
+  (click)="close()"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5 backdrop-blur-md">
+  <div
+    (click)="$event.stopPropagation()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="gem-modal-title"
+    class="relative w-full max-w-sm rounded-md border border-white/15 bg-[#0A0A0B] px-8 py-8 shadow-2xl">
+    <button
+      type="button"
+      (click)="close()"
+      [disabled]="isWatchingAd()"
+      aria-label="Close"
+      class="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-ivory/35 transition-colors hover:bg-white/10 hover:text-ivory disabled:pointer-events-none disabled:opacity-25">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="text-center">
+      <div class="inline-flex items-center gap-1.5 font-sans text-[11px] font-medium tracking-[0.22em] text-champagne/85 tabular-nums">
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M6 3h12l4 6-10 12L2 9l4-6z" />
+          <path d="M2 9h20" />
+          <path d="M12 21L8 9l4-6 4 6-4 12z" />
+        </svg>
+        <span>{{ session.gems() }}</span>
+      </div>
+
+      <h3 id="gem-modal-title" class="mt-2 font-serif text-[27px] font-normal leading-tight text-ivory">
+        Acquire <span class="italic text-champagne">Gems</span>
+      </h3>
+    </div>
+
+    @if (notice()) {
+      <p class="mt-4 text-center font-sans text-[11px] tracking-[0.1em] text-champagne tabular-nums">
+        {{ notice() }}
+      </p>
+    }
+
+    <div class="mt-7 divide-y divide-white/10 border-y border-white/10">
+      <button
+        type="button"
+        (click)="purchaseGems(15)"
+        [disabled]="isWatchingAd()"
+        class="group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center justify-between rounded-lg px-2 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/8 disabled:pointer-events-none disabled:opacity-40">
+        <span class="font-sans text-[12px] font-medium uppercase tracking-[0.2em] text-ivory transition-colors group-hover:text-champagne tabular-nums">
+          +15 Gems
+        </span>
+        <span class="font-sans text-[13px] tracking-[0.04em] text-champagne/90 tabular-nums">
+          $4.99
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="purchaseGems(50)"
+        [disabled]="isWatchingAd()"
+        class="group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center justify-between rounded-lg px-2 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/8 disabled:pointer-events-none disabled:opacity-40">
+        <span class="font-sans text-[12px] font-medium uppercase tracking-[0.2em] text-champagne tabular-nums">
+          +50 Gems
+        </span>
+        <span class="font-sans text-[13px] tracking-[0.04em] text-ivory/90 tabular-nums">
+          $12.99
+        </span>
+      </button>
+    </div>
+
+    <div class="mt-7 text-center">
+      <button
+        type="button"
+        (click)="watchAdForGems()"
+        [disabled]="isWatchingAd()"
+        class="group inline-flex cursor-pointer items-baseline gap-2.5 border-b border-champagne/40 pb-1 transition-colors hover:border-champagne active:opacity-70 disabled:cursor-default disabled:opacity-60">
+        @if (isWatchingAd()) {
+          <span class="font-serif text-[17px] italic text-ivory/85">Screening ad</span>
+          <span class="font-sans text-[12px] tracking-[0.08em] text-champagne tabular-nums">
+            {{ adSecondsLeft() }}s
+          </span>
+        } @else {
+          <span class="font-serif text-[17px] font-normal text-ivory/90 transition-colors group-hover:text-ivory">
+            Watch short ad
+          </span>
+          <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-champagne tabular-nums">
+            +1 Gem
+          </span>
+        }
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,71 @@
+<section class="no-scrollbar h-full w-full snap-y snap-mandatory overflow-y-auto scroll-smooth bg-black">
+  @for (option of session.conclusions(); track option.id; let idx = $index; let last = $last) {
+    <article
+      (click)="selectVerdictCard(option.id)"
+      class="group relative flex h-full w-full shrink-0 snap-start snap-always flex-row overflow-hidden bg-black">
+
+      <div class="relative h-full aspect-[5/24] shrink-0 overflow-hidden bg-black">
+        @if (option.persona.avatarUrl) {
+          <img
+            [src]="option.persona.avatarUrl"
+            [alt]="option.persona.title"
+            draggable="false"
+            (load)="$any($event.target).style.display = ''"
+            (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/' + option.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-top" />
+        }
+      </div>
+
+      <div class="flex min-w-0 flex-1 flex-col bg-black px-5 py-5">
+        <div class="flex w-full justify-center pt-1">
+          <h2 class="text-center font-serif text-[20px] font-normal italic tracking-[0.05em] text-champagne drop-shadow-[0_0_14px_rgba(214,186,128,0.28)]">
+            {{ option.persona.title }}
+          </h2>
+        </div>
+
+        <div class="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto py-6">
+          <div class="my-auto">
+            <h3 class="font-serif text-[22px] font-normal leading-[1.28] text-ivory">
+              {{ option.verdict }}
+            </h3>
+
+            <p class="mt-4 font-sans text-[13px] leading-[1.85] text-ivory/80">
+              {{ option.summary }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-3 pt-2">
+          <div
+            role="button"
+            tabindex="0"
+            (click)="$event.stopPropagation(); session.selectConclusionAndContinue(option)"
+            (keydown.enter)="$event.stopPropagation(); session.selectConclusionAndContinue(option)"
+            (keydown.space)="$event.preventDefault(); $event.stopPropagation(); session.selectConclusionAndContinue(option)"
+            class="group/cta flex w-full cursor-pointer flex-col items-center py-1 outline-none">
+            <span class="text-[8px] font-medium uppercase tracking-[0.42em] text-champagne/60 transition-colors duration-500 group-hover/cta:text-champagne">
+              Epilogue
+            </span>
+
+            <div class="mt-1 flex w-full items-center gap-3.5">
+              <span class="h-px flex-1 bg-linear-to-r from-transparent via-champagne/35 to-champagne/75 transition-all duration-500 group-hover/cta:to-ivory/80"></span>
+              <span class="shrink-0 font-serif text-[21px] font-normal italic tracking-[0.05em] text-champagne drop-shadow-[0_0_14px_rgba(214,186,128,0.28)] transition-all duration-500 group-hover/cta:tracking-[0.08em] group-hover/cta:text-ivory">
+                Private audience
+              </span>
+              <span class="h-px flex-1 bg-linear-to-l from-transparent via-champagne/35 to-champagne/75 transition-all duration-500 group-hover/cta:to-ivory/80"></span>
+            </div>
+          </div>
+
+          <div class="pointer-events-none flex flex-col items-center gap-1.5">
+            <span class="font-mono text-[13px] tracking-[0.22em] text-white">
+              {{ idx + 1 }} / {{ session.conclusions().length }}
+            </span>
+            @if (!last) {
+              <span class="text-[14px] leading-none text-white">↓</span>
+            }
+          </div>
+        </div>
+      </div>
+    </article>
+  }
+</section>

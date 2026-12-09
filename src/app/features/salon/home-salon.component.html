@@ -1,0 +1,123 @@
+<section class="no-scrollbar h-full min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto scroll-smooth">
+  <div class="relative flex h-full shrink-0 snap-start flex-col items-center justify-center px-2 pb-10 text-center">
+    <div class="flex flex-col items-center space-y-7">
+      <blockquote class="font-serif text-[29px] font-normal italic leading-[1.28] tracking-[-0.01em] text-ivory">
+        “Every decision deserves<br />
+        a different perspective.”
+      </blockquote>
+
+      <button
+        type="button"
+        (click)="newMeeting.emit()"
+        class="group inline-flex cursor-pointer items-center justify-center bg-transparent py-1 font-serif text-2xl font-medium uppercase tracking-[0.42em] text-champagne transition-colors duration-200 hover:text-ivory active:opacity-75">
+        <span
+          class="border-b border-champagne/50 pb-1 pl-[0.65em] pr-[0.23em] transition-colors duration-200 group-hover:border-ivory">
+          Start
+        </span>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      (click)="salonDirectory.scrollIntoView({ behavior: 'smooth', block: 'start' })"
+      aria-label="Scroll to Archive and Council"
+      class="group absolute bottom-3 left-1/2 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-1.5 text-muted/60 transition-colors hover:text-champagne">
+      <span class="text-[8px] font-medium uppercase tracking-[0.28em]">
+        Archive &amp; Council
+      </span>
+      <span class="text-xs leading-none transition-transform duration-300 group-hover:translate-y-0.5">
+        ↓
+      </span>
+    </button>
+  </div>
+
+  <div #salonDirectory class="flex h-full shrink-0 snap-start flex-col gap-3 overflow-hidden pb-2 pt-1">
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div class="flex shrink-0 items-center justify-between px-1 pb-3 pt-1">
+        <span class="font-serif text-[19px] font-normal tracking-[0.01em] text-ivory">
+          Messages
+        </span>
+        <span class="text-[11px] tracking-[0.04em] text-ivory/40">
+          {{ conversations().length }} {{ conversations().length === 1 ? 'chat' : 'chats' }}
+        </span>
+      </div>
+
+      <div class="no-scrollbar min-h-0 flex-1 space-y-0.5 overflow-y-auto pb-2">
+        @if (conversations().length === 0) {
+          <div class="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center">
+            <p class="font-serif text-base italic text-ivory/65">No conversations yet.</p>
+            <p class="mt-1 text-[12px] text-ivory/35">
+              Your private counsel sessions will appear here.
+            </p>
+          </div>
+        } @else {
+          @for (entry of conversations(); track entry.conversation.id) {
+            <div class="group flex items-center gap-1 rounded-2xl transition-colors hover:bg-white/5 active:bg-white/8">
+              <button
+                type="button"
+                (click)="session.openHistoryConversation(entry.conversation)"
+                class="flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 px-2 py-2.5 text-left">
+                <div class="relative h-13 w-13 shrink-0 overflow-hidden rounded-full border border-white/15 bg-velvet">
+                  @if (entry.conversation.conclusion.persona.avatarUrl) {
+                    <img
+                      [src]="entry.conversation.conclusion.persona.avatarUrl"
+                      [alt]="entry.conversation.conclusion.persona.title"
+                      draggable="false"
+                      (load)="$any($event.target).style.display = ''"
+                      (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/' + entry.conversation.conclusion.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+                      class="pointer-events-none h-full w-full object-cover object-top" />
+                  }
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="shrink-0 font-serif text-[16.5px] font-normal leading-snug text-ivory">
+                      {{ entry.conversation.conclusion.persona.title }}
+                    </span>
+                    <span class="min-w-0 truncate font-serif text-[12px] italic text-champagne/65">
+                      “{{ entry.conversation.dilemma }}”
+                    </span>
+                  </div>
+
+                  <div class="mt-0.5 flex items-center gap-1.5 text-[12.5px] leading-snug text-ivory/45">
+                    <span class="min-w-0 truncate">
+                      {{ entry.lastMessage }}
+                    </span>
+                    <span class="shrink-0 text-ivory/25">·</span>
+                    <span class="shrink-0 text-[11.5px] text-ivory/35">
+                      {{ entry.shortDate }}
+                    </span>
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                (click)="session.deleteHistoryConversation(entry.conversation.id)"
+                aria-label="Delete conversation"
+                class="mr-1.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ivory/25 transition-colors hover:bg-white/10 hover:text-ivory/80">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="shrink-0 border-t border-white/10 pb-1 pt-3.5 text-center">
+      <button
+        type="button"
+        (click)="session.openCouncilIndex()"
+        class="group inline-flex cursor-pointer flex-col items-center gap-1 bg-transparent py-1 transition-opacity active:opacity-70">
+        <span class="text-[8px] font-medium uppercase tracking-[0.32em] text-ivory/40 transition-colors duration-300 group-hover:text-champagne/80">
+          The Council
+        </span>
+        <span class="border-b border-transparent pb-0.5 font-serif text-[21px] font-normal leading-snug tracking-[0.01em] text-ivory/90 transition-colors duration-300 group-hover:border-champagne/50 group-hover:text-ivory">
+          Meet the <span class="italic text-champagne">Sixteen</span> Personas
+        </span>
+      </button>
+    </div>
+  </div>
+</section>

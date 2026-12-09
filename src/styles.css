@@ -1,1 +1,27 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0a0a0c;
+  --color-velvet: #141418;
+  --color-ivory: #f4f1ea;
+  --color-champagne: #d4b982;
+  --color-muted: #8a867e;
+  --color-hairline: rgba(244, 241, 234, 0.12);
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.editorial-shadow {
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

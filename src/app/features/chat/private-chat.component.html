@@ -1,0 +1,132 @@
+<section class="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-black">
+  @if (session.selectedConclusion(); as chosen) {
+    <div class="flex shrink-0 items-center gap-3 border-b border-white/10 bg-black px-3 py-2.5">
+      <button
+        type="button"
+        (click)="session.leaveChat()"
+        [attr.aria-label]="session.chatReturnStage() === 'home' ? 'Back to home' : 'Back to verdicts'"
+        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ivory/80 transition-colors hover:bg-white/10 hover:text-ivory">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+
+      <div class="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/15 bg-obsidian">
+        @if (chosen.persona.avatarUrl) {
+          <img
+            [src]="chosen.persona.avatarUrl"
+            [alt]="chosen.persona.title"
+            draggable="false"
+            (load)="$any($event.target).style.display = ''"
+            (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/' + chosen.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+            class="pointer-events-none h-full w-full object-cover object-top" />
+        }
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <h2 class="truncate font-serif text-[18px] font-normal leading-tight text-ivory">
+          {{ chosen.persona.title }}
+        </h2>
+        <p class="truncate text-[11px] text-ivory/45">
+          {{ chosen.persona.lens }}
+        </p>
+      </div>
+    </div>
+  }
+
+  <div #messagesContainer class="no-scrollbar min-h-0 flex-1 space-y-2.5 overflow-x-hidden overflow-y-auto px-3.5 py-4 [overflow-anchor:none] select-text">
+    <div class="mx-auto max-w-[85%] pb-4 pt-2 text-center">
+      <p class="font-serif text-[13px] italic leading-relaxed text-ivory/45">
+        “{{ session.dilemma() }}”
+      </p>
+    </div>
+
+    @for (msg of visibleMessages(); track msg.id) {
+      @if (msg.sender === 'persona') {
+        <div class="flex items-end gap-2 pr-10">
+          @if (session.selectedConclusion(); as chosen) {
+            <div class="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-obsidian">
+              @if (chosen.persona.avatarUrl) {
+                <img
+                  [src]="chosen.persona.avatarUrl"
+                  [alt]="chosen.persona.title"
+                  draggable="false"
+                  (load)="$any($event.target).style.display = ''"
+                  (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/' + chosen.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+                  class="pointer-events-none h-full w-full object-cover object-top" />
+              }
+            </div>
+          }
+
+          <div class="min-w-0 max-w-full rounded-[22px] rounded-bl-[6px] bg-white/[0.11] px-3.5 py-2.5 text-[13.5px] leading-[1.55] whitespace-pre-wrap [overflow-wrap:anywhere] text-ivory/95">
+            {{ msg.text }}
+          </div>
+        </div>
+      } @else {
+        <div class="flex justify-end pl-12">
+          <div class="min-w-0 max-w-full rounded-[22px] rounded-br-[6px] bg-ivory px-3.5 py-2.5 text-[13.5px] leading-[1.55] whitespace-pre-wrap [overflow-wrap:anywhere] text-black">
+            {{ msg.text }}
+          </div>
+        </div>
+      }
+    }
+
+    @if (isTyping()) {
+      <div class="flex items-end gap-2 pr-10">
+        @if (session.selectedConclusion(); as chosen) {
+          <div class="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-obsidian">
+            @if (chosen.persona.avatarUrl) {
+              <img
+                [src]="chosen.persona.avatarUrl"
+                [alt]="chosen.persona.title"
+                draggable="false"
+                (load)="$any($event.target).style.display = ''"
+                (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/' + chosen.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+                class="pointer-events-none h-full w-full object-cover object-top" />
+            }
+          </div>
+        }
+
+        <div
+          aria-label="Typing"
+          class="flex items-center gap-1.5 rounded-[22px] rounded-bl-[6px] bg-white/[0.11] px-4 py-3.5">
+          <span class="typing-dot h-1.5 w-1.5 rounded-full bg-ivory/75"></span>
+          <span class="typing-dot h-1.5 w-1.5 rounded-full bg-ivory/75 [animation-delay:180ms]"></span>
+          <span class="typing-dot h-1.5 w-1.5 rounded-full bg-ivory/75 [animation-delay:360ms]"></span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="shrink-0 bg-black px-3 pb-3 pt-1.5">
+    <div class="mb-1.5 flex items-center justify-between px-2 text-[10px] tracking-[0.04em] text-ivory/35">
+      <span>{{ session.repliesUntilNextGem() }} replies left</span>
+      @if (draftChat().length > 0) {
+        <span [class.text-champagne]="draftChat().length >= chatMaxLength">
+          {{ draftChat().length }}/{{ chatMaxLength }}
+        </span>
+      }
+    </div>
+
+    <form
+      (submit)="$event.preventDefault(); onSubmitChat(chatInput)"
+      class="flex items-end gap-2 rounded-[24px] border border-white/15 bg-white/[0.06] py-1.5 pl-4 pr-2 transition-colors focus-within:border-white/30">
+      <textarea
+        #chatInput
+        rows="1"
+        [attr.maxlength]="chatMaxLength"
+        [value]="draftChat()"
+        (input)="onTextareaInput(chatInput)"
+        (keydown)="onTextareaKeydown($event, chatInput)"
+        placeholder="Message..."
+        class="no-scrollbar max-h-32 min-h-[24px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-[13.5px] leading-[1.45] text-ivory placeholder:text-ivory/35 focus:outline-none select-text"></textarea>
+
+      <button
+        type="submit"
+        [disabled]="!draftChat().trim() || isTyping()"
+        class="mb-0.5 shrink-0 cursor-pointer rounded-full px-3 py-1 text-[13px] font-semibold tracking-[0.02em] text-champagne transition-opacity hover:text-ivory disabled:cursor-not-allowed disabled:opacity-25">
+        Send
+      </button>
+    </form>
+  </div>
+</section>

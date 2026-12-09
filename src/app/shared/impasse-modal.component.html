@@ -1,0 +1,30 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/90 px-4">
+  <div class="mx-auto w-full max-w-[440px] border-t border-b border-hairline bg-obsidian py-8 text-center">
+    <p class="text-[9px] font-medium uppercase tracking-[0.28em] text-champagne">
+      Council Impasse
+    </p>
+
+    <h3 class="mt-3 font-serif text-[28px] font-normal leading-[1.15] text-ivory">
+      Refine your <span class="italic text-champagne">dilemma</span>
+    </h3>
+
+    <p class="mx-auto mt-4 max-w-sm text-[13px] leading-[1.7] text-ivory/70">
+      Every perspective in this round was discarded. Add context or reframe the core tension so the council can approach your crossroads from a sharper angle.
+    </p>
+
+    <div class="mt-8 flex items-center justify-center gap-8 border-t border-hairline pt-5">
+      <button type="button" [disabled]="!session.canUndo()" (click)="undoDiscard.emit()"
+        class="cursor-pointer bg-transparent py-1 text-[10px] font-medium uppercase tracking-[0.26em] text-ivory/65 transition-colors duration-200 hover:text-ivory disabled:pointer-events-none disabled:opacity-30">
+        ← Undo Discard
+      </button>
+
+      <button type="button" (click)="refineDilemma.emit()"
+        class="group inline-flex cursor-pointer items-center gap-2 bg-transparent py-1 text-[10px] font-medium uppercase tracking-[0.26em] text-champagne transition-colors duration-200 hover:text-ivory active:opacity-75">
+        <span class="border-b border-champagne/50 pb-0.5 transition-colors duration-200 group-hover:border-ivory">
+          Refine Dilemma
+        </span>
+        <span class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+      </button>
+    </div>
+  </div>
+</div>
