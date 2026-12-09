@@ -17,7 +17,7 @@ function createPersona(
     personality,
     philosophy,
     reasoningStyle,
-    avatarUrl: `/characters/${mbti}.jpg`,
+    avatarUrl: `characters/${mbti}.jpg`,
   };
 }
 

@@ -23,7 +23,7 @@
         @if (b.persona.avatarUrl) {
         <img [src]="b.persona.avatarUrl" [alt]="b.persona.mbti + ' — ' + b.persona.title" draggable="false"
           (load)="$any($event.target).style.display = ''"
-          (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/characters/' + b.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+          (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = 'characters/' + b.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
           class="absolute inset-0 h-full w-full select-none object-cover object-top" />
         }
       </div>
@@ -62,7 +62,7 @@
         @if (c.persona.avatarUrl) {
         <img [src]="c.persona.avatarUrl" [alt]="c.persona.mbti + ' — ' + c.persona.title" draggable="false"
           (load)="$any($event.target).style.display = ''"
-          (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/characters/' + c.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+          (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = 'characters/' + c.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
           class="absolute inset-0 h-full w-full select-none object-cover object-top" />
         }
       </div>
