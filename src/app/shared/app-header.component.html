@@ -1,6 +1,6 @@
 <header
-  [class.bg-black]="session.stage() === 'continuation'"
-  [class.bg-obsidian]="session.stage() !== 'continuation'"
+  [class.bg-black]="session.stage() === 'continuation' || session.stage() === 'triage'"
+  [class.bg-obsidian]="session.stage() !== 'continuation' && session.stage() !== 'triage'"
   class="shrink-0 space-y-2.5 border-b border-hairline px-5 py-3">
   <div class="flex items-center justify-between gap-2">
     <button
@@ -10,8 +10,15 @@
       {{ appTitle() }}
     </button>
 
-    <div class="flex items-center gap-2">
-      @if (showGems()) {
+    <div class="flex items-center gap-2.5">
+      @if (session.stage() === 'triage') {
+        <span
+          aria-live="polite"
+          style="color: #B8BCC2; opacity: 0.88; font-variant-numeric: tabular-nums;"
+          class="font-sans text-[11px] font-normal tracking-[0.14em]">
+          {{ session.draftDilemma().length }} / {{ triageMaxLength }}
+        </span>
+      } @else if (showGems()) {
         <button
           type="button"
           (click)="openGems.emit()"
@@ -32,6 +39,14 @@
           class="border border-hairline bg-velvet px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.2em] text-muted transition-colors hover:border-champagne hover:text-ivory">
           Exit
         </button>
+      } @else if (session.stage() === 'triage') {
+        <button
+          type="button"
+          (click)="nextTriage.emit()"
+          [disabled]="!canAdvanceTriage()"
+          class="cursor-pointer border border-champagne/70 bg-velvet px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-champagne transition-colors hover:border-champagne hover:bg-champagne hover:text-obsidian disabled:cursor-not-allowed disabled:border-hairline disabled:text-muted disabled:opacity-35 disabled:hover:bg-velvet">
+          Next
+        </button>
       } @else if (session.stage() !== 'index') {
         <button
           type="button"
@@ -44,7 +59,7 @@
   </div>
 
   @if (showProgress() && session.stage() !== 'continuation') {
-    <div class="grid grid-cols-6 gap-1.5">
+    <div class="grid grid-cols-4 gap-1.5">
       @for (st of stages; track st.id; let idx = $index) {
         <div class="space-y-1">
           <div

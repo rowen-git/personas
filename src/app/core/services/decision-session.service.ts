@@ -38,6 +38,7 @@ export class DecisionSessionService {
   readonly stage = signal<SessionStage>('home');
   readonly chatReturnStage = signal<'home' | 'conclusion'>('home');
   readonly dilemma = signal<string>(this.loadLastDilemma());
+  readonly draftDilemma = signal<string>('');
   readonly activeDeck = signal<DecisionCard[]>([]);
   readonly stageHistory = signal<SwipeAction[]>([]);
   readonly stageSnapshots = signal<SwipeStageSnapshot[]>([]);
@@ -103,6 +104,7 @@ export class DecisionSessionService {
 
   startNewMeeting(): void {
     this.allDiscarded.set(false);
+    this.draftDilemma.set('');
     this.activeDeck.set([]);
     this.stageHistory.set([]);
     this.stageSnapshots.set([]);
@@ -131,12 +133,17 @@ export class DecisionSessionService {
     localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(next));
   }
 
+  submitTriageDraft(): void {
+    this.startTriage(this.draftDilemma());
+  }
+
   startTriage(rawDilemma: string): void {
     const clean = rawDilemma.trim();
     if (!clean) return;
 
     this.allDiscarded.set(false);
     this.dilemma.set(clean);
+    this.draftDilemma.set('');
     localStorage.setItem(STORAGE_DILEMMA_KEY, clean);
     this.discardedMbtis.set(new Set());
     this.stageSnapshots.set([]);
@@ -412,6 +419,7 @@ export class DecisionSessionService {
 
   resetToCrossroads(): void {
     this.allDiscarded.set(false);
+    this.draftDilemma.set('');
     this.stage.set('triage');
     this.activeDeck.set([]);
     this.stageHistory.set([]);

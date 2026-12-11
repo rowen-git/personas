@@ -12,13 +12,16 @@ export class AppHeaderComponent {
   readonly appTitle = input.required<string>();
   readonly openGems = output<void>();
   readonly resetSession = output<void>();
+  readonly nextTriage = output<void>();
+
+  readonly triageMaxLength = 1000;
 
   readonly stages: { id: SessionStage; label: string }[] = [
-  { id: 'exploration', label: 'EXPLORE' },
-  { id: 'development', label: 'DEVELOP' },
-  { id: 'comparison', label: 'COMPARE' },
-  { id: 'conclusion', label: 'VERDICT' },
-];
+    { id: 'exploration', label: 'EXPLORE' },
+    { id: 'development', label: 'DEVELOP' },
+    { id: 'comparison', label: 'COMPARE' },
+    { id: 'conclusion', label: 'VERDICT' },
+  ];
 
   readonly currentStageIndex = computed(() =>
     this.stages.findIndex((s) => s.id === this.session.stage())
@@ -27,6 +30,7 @@ export class AppHeaderComponent {
   readonly showGems = computed(() => {
     const stage = this.session.stage();
     return (
+      stage !== 'triage' &&
       stage !== 'exploration' &&
       stage !== 'development' &&
       stage !== 'comparison' &&
@@ -36,6 +40,10 @@ export class AppHeaderComponent {
 
   readonly showProgress = computed(() => {
     const stage = this.session.stage();
-    return stage !== 'home' && stage !== 'index';
+    return stage !== 'home' && stage !== 'index' && stage !== 'triage';
   });
+
+  readonly canAdvanceTriage = computed(
+    () => this.session.draftDilemma().trim().length > 0
+  );
 }

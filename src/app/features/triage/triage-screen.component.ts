@@ -1,4 +1,4 @@
-import { Component, inject, model } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DecisionSessionService } from '../../core/services/decision-session.service';
 
 @Component({
@@ -8,10 +8,5 @@ import { DecisionSessionService } from '../../core/services/decision-session.ser
 })
 export class TriageScreenComponent {
   readonly session = inject(DecisionSessionService);
-  readonly draftDilemma = model<string>('');
-
-  submit(): void {
-    if (!this.draftDilemma().trim()) return;
-    this.session.startTriage(this.draftDilemma());
-  }
+  readonly maxLength = 1000;
 }

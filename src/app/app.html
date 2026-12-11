@@ -7,14 +7,13 @@
     @if (!session.isAuthenticated()) {
       <app-auth-screen class="flex flex-1 flex-col" [appTitle]="title()" />
     } @else {
-      @if (session.stage() !== 'triage') {
-        <app-header
-          [class.invisible]="activeInterlude() !== null && !interludeLeaving()"
-          class="relative z-10"
-          [appTitle]="title()"
-          (openGems)="openGemModal()"
-          (resetSession)="handleResetToCrossroads()" />
-      }
+      <app-header
+        [class.invisible]="activeInterlude() !== null && !interludeLeaving()"
+        class="relative z-10"
+        [appTitle]="title()"
+        (openGems)="openGemModal()"
+        (resetSession)="handleResetToCrossroads()"
+        (nextTriage)="session.submitTriageDraft()" />
 
       <div
         [class.invisible]="activeInterlude() !== null && !interludeLeaving()"
@@ -34,7 +33,7 @@
             <app-council-index (convene)="openNewMeeting()" />
           }
           @case ('triage') {
-            <app-triage-screen class="flex min-h-0 flex-1 flex-col" [(draftDilemma)]="draftDilemma" />
+            <app-triage-screen class="flex min-h-0 flex-1 flex-col" />
           }
           @case ('exploration') {
             <app-swipe-deck class="flex min-h-0 flex-1 flex-col" />
