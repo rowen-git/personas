@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnDestroy, signal } from '@angular/core';
 import { DecisionSessionService } from '../../core/services/decision-session.service';
 
 @Component({
@@ -6,7 +6,7 @@ import { DecisionSessionService } from '../../core/services/decision-session.ser
   standalone: true,
   templateUrl: './swipe-deck.component.html',
 })
-export class SwipeDeckComponent {
+export class SwipeDeckComponent implements OnDestroy {
   readonly session = inject(DecisionSessionService);
 
   readonly nextCard = computed(() => this.session.activeDeck()[1] ?? null);
@@ -37,6 +37,7 @@ export class SwipeDeckComponent {
   readonly isDragging = signal(false);
   private dragStartX = 0;
   readonly dragOffsetX = signal(0);
+  private keyboardSwipeTimeout: ReturnType<typeof setTimeout> | null = null;
 
   readonly swipeIndicator = computed<'left' | 'right' | null>(() => {
     const x = this.dragOffsetX();
@@ -57,11 +58,61 @@ export class SwipeDeckComponent {
     return `scale(${scale})`;
   });
 
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+
+    if (!this.session.currentCard()) {
+      return;
+    }
+
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.animateKeyboardSwipe('left');
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.animateKeyboardSwipe('right');
+    }
+  }
+
+  private animateKeyboardSwipe(direction: 'left' | 'right'): void {
+    this.clearKeyboardSwipeTimeout();
+    this.isDragging.set(false);
+    this.dragOffsetX.set(direction === 'right' ? 110 : -110);
+
+    this.keyboardSwipeTimeout = setTimeout(() => {
+      this.keyboardSwipeTimeout = null;
+      this.dragOffsetX.set(0);
+      this.session.swipe(direction);
+    }, 180);
+  }
+
+  private clearKeyboardSwipeTimeout(): void {
+    if (this.keyboardSwipeTimeout !== null) {
+      clearTimeout(this.keyboardSwipeTimeout);
+      this.keyboardSwipeTimeout = null;
+    }
+  }
+
   formatTwoDigits(value: number): string {
     return String(value).padStart(2, '0');
   }
 
   onPointerDown(event: PointerEvent): void {
+    this.clearKeyboardSwipeTimeout();
     const target = event.currentTarget as HTMLElement | null;
     target?.setPointerCapture(event.pointerId);
     this.isDragging.set(true);
@@ -95,8 +146,13 @@ export class SwipeDeckComponent {
   }
 
   triggerSwipe(direction: 'left' | 'right'): void {
-  this.isDragging.set(false);
-  this.dragOffsetX.set(0);
-  this.session.swipe(direction);
-}
+    this.clearKeyboardSwipeTimeout();
+    this.isDragging.set(false);
+    this.dragOffsetX.set(0);
+    this.session.swipe(direction);
+  }
+
+  ngOnDestroy(): void {
+    this.clearKeyboardSwipeTimeout();
+  }
 }

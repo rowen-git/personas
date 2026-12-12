@@ -10,6 +10,7 @@ import { VerdictListComponent } from './features/verdict/verdict-list.component'
 import { AppHeaderComponent } from './shared/app-header.component';
 import { GemModalComponent } from './shared/gem-modal.component';
 import { ImpasseModalComponent } from './shared/impasse-modal.component';
+import { SettingsModalComponent } from './shared/settings-modal.component';
 import { InterludeStage, StageInterludeComponent } from './shared/stage-interlude/stage-interlude.component';
 
 const INTERLUDE_STAGES: InterludeStage[] = [
@@ -34,6 +35,7 @@ const INTERLUDE_STAGES: InterludeStage[] = [
     PrivateChatComponent,
     ImpasseModalComponent,
     GemModalComponent,
+    SettingsModalComponent,
     StageInterludeComponent,
   ],
   templateUrl: './app.html',
@@ -45,6 +47,8 @@ export class App {
   readonly draftDilemma = signal(this.session.dilemma());
   readonly gemModalOpen = signal(false);
   readonly gemNotice = signal('');
+  readonly settingsOpen = signal(false);
+  readonly currentLanguage = signal<string>('en');
   readonly interludeLeaving = signal(false);
 
   private readonly dismissedInterludeStage = signal<string | null>(null);
@@ -121,5 +125,17 @@ export class App {
   closeGemModal(): void {
     this.gemModalOpen.set(false);
     this.gemNotice.set('');
+  }
+
+  openSettingsModal(): void {
+    this.settingsOpen.set(true);
+  }
+
+  closeSettingsModal(): void {
+    this.settingsOpen.set(false);
+  }
+
+  onLanguageChange(lang: string): void {
+    this.currentLanguage.set(lang);
   }
 }

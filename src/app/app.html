@@ -12,6 +12,7 @@
         class="relative z-10"
         [appTitle]="title()"
         (openGems)="openGemModal()"
+        (openSettings)="openSettingsModal()"
         (resetSession)="handleResetToCrossroads()"
         (nextTriage)="session.submitTriageDraft()" />
 
@@ -65,6 +66,14 @@
         <app-gem-modal
           [(notice)]="gemNotice"
           (closed)="closeGemModal()" />
+      }
+
+      @if (settingsOpen()) {
+        <app-settings-modal
+          [isOpen]="settingsOpen()"
+          [currentLanguage]="currentLanguage()"
+          (languageChange)="onLanguageChange($event)"
+          (closeModal)="closeSettingsModal()" />
       }
 
       @if (activeInterlude(); as interludeStage) {

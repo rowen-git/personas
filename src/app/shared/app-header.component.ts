@@ -11,6 +11,7 @@ export class AppHeaderComponent {
   readonly session = inject(DecisionSessionService);
   readonly appTitle = input.required<string>();
   readonly openGems = output<void>();
+  readonly openSettings = output<void>();
   readonly resetSession = output<void>();
   readonly nextTriage = output<void>();
 

@@ -419,7 +419,7 @@ export class DecisionSessionService {
 
   resetToCrossroads(): void {
     this.allDiscarded.set(false);
-    this.draftDilemma.set('');
+    this.draftDilemma.set(this.dilemma());
     this.stage.set('triage');
     this.activeDeck.set([]);
     this.stageHistory.set([]);

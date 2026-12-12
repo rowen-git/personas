@@ -1,0 +1,83 @@
+@if (isOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4"
+    (click)="handleClose()">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-modal-title"
+      class="relative w-full max-w-sm border border-hairline bg-obsidian px-6 py-7 text-ivory shadow-2xl"
+      (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        (click)="handleClose()"
+        aria-label="Fechar definições"
+        class="absolute right-4 top-4 cursor-pointer p-1 text-sm text-muted transition-colors hover:text-ivory">
+        ×
+      </button>
+
+      <div class="text-center">
+        <h2
+          id="settings-modal-title"
+          class="font-serif text-3xl font-normal tracking-tight text-ivory">
+          <span class="italic text-champagne">Settings</span>
+        </h2>
+      </div>
+
+      <div class="mt-6 border-t border-hairline">
+        <div class="border-b border-hairline">
+          <button
+            type="button"
+            (click)="toggleLanguageList()"
+            [attr.aria-expanded]="languageListOpen()"
+            class="flex w-full cursor-pointer items-center justify-between py-4 text-left transition-colors hover:bg-velvet/50">
+            <span class="text-xs font-semibold uppercase tracking-[0.2em] text-ivory">
+              Language
+            </span>
+            <span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">
+              <span>{{ selectedLanguageLabel() }}</span>
+              <span
+                class="text-[10px] transition-transform duration-200"
+                [class.rotate-180]="languageListOpen()">
+                ▾
+              </span>
+            </span>
+          </button>
+
+          @if (languageListOpen()) {
+            <div class="no-scrollbar max-h-44 overflow-y-auto border-t border-hairline/60 bg-velvet/40">
+              @for (lang of languages(); track lang.code) {
+                <button
+                  type="button"
+                  (click)="selectLanguage(lang.code)"
+                  class="flex w-full cursor-pointer items-center justify-between px-3 py-2.5 text-left transition-colors hover:bg-velvet">
+                  <span
+                    class="text-xs tracking-[0.14em]"
+                    [class.font-semibold]="currentLanguage() === lang.code"
+                    [class.text-champagne]="currentLanguage() === lang.code"
+                    [class.text-ivory]="currentLanguage() !== lang.code">
+                    {{ lang.label }}
+                  </span>
+                  <span class="text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+                    {{ lang.code }}
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="mt-6 text-center">
+        <button
+          type="button"
+          (click)="handleLogout()"
+          class="inline-flex cursor-pointer items-baseline gap-2 border-b border-hairline pb-1 transition-colors hover:border-champagne">
+          <span class="font-serif text-lg font-normal text-ivory">
+            Leave session
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+}
