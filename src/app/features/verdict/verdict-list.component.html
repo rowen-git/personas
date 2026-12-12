@@ -1,4 +1,4 @@
-<section class="no-scrollbar h-full w-full snap-y snap-mandatory overflow-y-auto scroll-smooth bg-black">
+<section #verdictSection class="no-scrollbar h-full w-full snap-y snap-mandatory overflow-y-auto scroll-smooth bg-black">
   @for (option of session.conclusions(); track option.id; let idx = $index; let last = $last) {
     <article
       (click)="selectVerdictCard(option.id)"

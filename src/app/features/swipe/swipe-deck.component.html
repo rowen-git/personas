@@ -89,34 +89,34 @@
     }
   </div>
 
-  <div class="relative z-10 grid shrink-0 grid-cols-3 items-center px-1 pb-1 pt-1">
-    <button type="button" (click)="triggerSwipe('left')" [class.text-ivory]="swipeIndicator() === 'left'"
-      [class.opacity-35]="swipeIndicator() === 'right'"
-      class="group inline-flex cursor-pointer items-center gap-2 justify-self-start bg-transparent py-1 text-[10px] font-medium uppercase tracking-[0.26em] text-ivory/80 transition-all duration-200 hover:text-ivory active:opacity-70"
+  <div class="relative z-10 grid shrink-0 grid-cols-3 items-center px-1 pb-1 pt-1.5">
+    <button type="button" (click)="triggerSwipe('left')" [class.text-champagne]="swipeIndicator() === 'left'"
+      [class.opacity-40]="swipeIndicator() === 'right'"
+      class="group inline-flex cursor-pointer items-center gap-2.5 justify-self-start bg-transparent py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-ivory transition-all duration-200 hover:text-champagne active:opacity-70"
       aria-label="Discard">
       <span [class.-translate-x-1]="swipeIndicator() === 'left'"
-        class="transition-transform duration-200 group-hover:-translate-x-0.5">←</span>
-      <span [class.border-b]="swipeIndicator() === 'left'" [class.border-ivory/80]="swipeIndicator() === 'left'"
+        class="text-lg font-normal leading-none text-ivory transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-champagne">←</span>
+      <span [class.border-b]="swipeIndicator() === 'left'" [class.border-champagne]="swipeIndicator() === 'left'"
         class="pb-0.5 transition-colors duration-200">
         Discard
       </span>
     </button>
 
     <button type="button" [disabled]="!session.canUndo()" (click)="session.undoLastSwipe()"
-      class="cursor-pointer justify-self-center bg-transparent py-1 text-[9.5px] font-medium uppercase tracking-[0.28em] text-ivory/70 transition-colors duration-200 hover:text-ivory disabled:pointer-events-none disabled:opacity-35">
+      class="cursor-pointer justify-self-center bg-transparent py-1 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-ivory/90 transition-colors duration-200 hover:text-champagne disabled:pointer-events-none disabled:opacity-35">
       Undo
     </button>
 
     <button type="button" (click)="triggerSwipe('right')" [class.text-ivory]="swipeIndicator() === 'right'"
-      [class.opacity-35]="swipeIndicator() === 'left'"
-      class="group inline-flex cursor-pointer items-center gap-2 justify-self-end bg-transparent py-1 text-[10px] font-medium uppercase tracking-[0.26em] text-champagne transition-all duration-200 hover:text-ivory active:opacity-70"
+      [class.opacity-40]="swipeIndicator() === 'left'"
+      class="group inline-flex cursor-pointer items-center gap-2.5 justify-self-end bg-transparent py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-champagne transition-all duration-200 hover:text-ivory active:opacity-70"
       aria-label="Keep">
       <span [class.border-ivory]="swipeIndicator() === 'right'"
-        class="border-b border-champagne/60 pb-0.5 transition-colors duration-200 group-hover:border-ivory">
+        class="border-b border-champagne/80 pb-0.5 transition-colors duration-200 group-hover:border-ivory">
         Keep
       </span>
       <span [class.translate-x-1]="swipeIndicator() === 'right'"
-        class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+        class="text-lg font-normal leading-none text-champagne transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ivory">→</span>
     </button>
   </div>
 </section>
