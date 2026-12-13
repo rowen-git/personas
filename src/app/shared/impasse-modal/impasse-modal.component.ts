@@ -1,5 +1,5 @@
 import { Component, inject, output } from '@angular/core';
-import { DecisionSessionService } from '../core/services/decision-session.service';
+import { DecisionSessionService } from '../../core/services/decision-session.service';
 
 @Component({
   selector: 'app-impasse-modal',

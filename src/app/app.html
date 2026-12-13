@@ -1,27 +1,48 @@
+<style>
+  @keyframes stageContentFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .stage-fade-in {
+    animation: stageContentFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+</style>
+
 <div class="flex min-h-dvh w-full items-center justify-center bg-obsidian sm:p-4">
   <main
-    [class.bg-black]="session.stage() === 'triage' || session.stage() === 'conclusion' || session.stage() === 'continuation' || (activeInterlude() !== null && !interludeLeaving())"
-    [class.bg-obsidian]="session.stage() !== 'triage' && session.stage() !== 'conclusion' && session.stage() !== 'continuation' && !(activeInterlude() !== null && !interludeLeaving())"
+    [class.bg-black]="session.stage() === 'triage' || session.stage() === 'conclusion' || session.stage() === 'continuation' || activeInterlude() !== null"
+    [class.bg-obsidian]="session.stage() !== 'triage' && session.stage() !== 'conclusion' && session.stage() !== 'continuation' && activeInterlude() === null"
     class="relative flex h-dvh max-h-212.5 w-full max-w-105 flex-col overflow-hidden overscroll-none text-ivory pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none sm:h-[calc(100dvh-2rem)] sm:border sm:border-hairline sm:shadow-2xl">
 
     @if (!session.isAuthenticated()) {
       <app-auth-screen class="flex flex-1 flex-col" [appTitle]="title()" />
     } @else {
       <app-header
-        [class.invisible]="activeInterlude() !== null && !interludeLeaving()"
+        [class.invisible]="activeInterlude() !== null"
+        [class.stage-fade-in]="activeInterlude() === null && (session.stage() === 'triage' || session.stage() === 'home' || session.stage() === 'profile')"
         class="relative z-10"
         [appTitle]="title()"
+        [showProfileSave]="editingPersonalInfo()"
         (openGems)="openGemModal()"
         (openSettings)="openSettingsModal()"
+        (saveProfile)="triggerSaveProfile()"
         (resetSession)="handleResetToCrossroads()"
         (nextTriage)="session.submitTriageDraft()" />
 
       <div
-        [class.invisible]="activeInterlude() !== null && !interludeLeaving()"
-        [class.overflow-y-auto]="session.stage() === 'index'"
+        [class.invisible]="activeInterlude() !== null"
+        [class.stage-fade-in]="activeInterlude() === null && (session.stage() === 'triage' || session.stage() === 'home' || session.stage() === 'profile')"
+        [class.overflow-y-auto]="session.stage() === 'index' || session.stage() === 'profile'"
         [class.overflow-visible]="session.stage() === 'exploration' || session.stage() === 'development' || session.stage() === 'comparison'"
-        [class.overflow-hidden]="session.stage() !== 'index' && session.stage() !== 'exploration' && session.stage() !== 'development' && session.stage() !== 'comparison'"
-        [class.overscroll-none]="session.stage() !== 'index'"
+        [class.overflow-hidden]="session.stage() !== 'index' && session.stage() !== 'profile' && session.stage() !== 'exploration' && session.stage() !== 'development' && session.stage() !== 'comparison'"
+        [class.overscroll-none]="session.stage() !== 'index' && session.stage() !== 'profile'"
         [class.px-4]="session.stage() !== 'triage' && session.stage() !== 'conclusion' && session.stage() !== 'continuation'"
         [class.py-3.5]="session.stage() !== 'triage' && session.stage() !== 'conclusion' && session.stage() !== 'continuation'"
         class="no-scrollbar relative z-20 flex min-h-0 flex-1 flex-col">
@@ -32,6 +53,12 @@
           }
           @case ('index') {
             <app-council-index (convene)="openNewMeeting()" />
+          }
+          @case ('profile') {
+            <app-profile-screen
+              class="flex min-h-0 flex-1 flex-col"
+              [saveTrigger]="saveProfileTrigger()"
+              (editingPersonalInfoChange)="editingPersonalInfo.set($event)" />
           }
           @case ('triage') {
             <app-triage-screen class="flex min-h-0 flex-1 flex-col" />

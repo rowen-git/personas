@@ -1,5 +1,5 @@
-<section class="no-scrollbar h-full min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto scroll-smooth">
-  <div class="relative flex h-full shrink-0 snap-start flex-col items-center justify-center px-2 pb-10 text-center">
+<section #salonContainer class="no-scrollbar h-full min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto scroll-smooth">
+  <div #salonHero class="relative flex h-full shrink-0 snap-start flex-col items-center justify-center px-2 pb-10 text-center">
     <div class="flex flex-col items-center space-y-7">
       <blockquote class="font-serif text-[29px] font-normal italic leading-[1.28] tracking-[-0.01em] text-ivory">
         “Every decision deserves<br />
@@ -19,7 +19,7 @@
 
     <button
       type="button"
-      (click)="salonDirectory.scrollIntoView({ behavior: 'smooth', block: 'start' })"
+      (click)="scrollToDirectory()"
       aria-label="Scroll to Archive and Council"
       class="group absolute bottom-3 left-1/2 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-1.5 text-ivory/80 transition-colors hover:text-champagne">
       <span class="text-[8px] font-medium uppercase tracking-[0.28em]">

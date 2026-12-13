@@ -20,10 +20,17 @@ interface SwipeStageSnapshot {
   discardedMbtis: Set<MbtiArchetype>;
 }
 
+export interface CounselorStatItem {
+  persona: PersonaProfile;
+  count: number;
+  percentage: number;
+}
+
 const STORAGE_USER_KEY = 'personas_auth_user';
 const STORAGE_GEMS_KEY = 'personas_gem_balance';
 const STORAGE_REPLIES_KEY = 'personas_ai_reply_count';
 const STORAGE_HISTORY_KEY = 'personas_conversation_history';
+const STORAGE_COUNSELOR_CHOICES_KEY = 'personas_counselor_choices';
 const STORAGE_DILEMMA_KEY = 'personas_last_dilemma';
 
 @Injectable({ providedIn: 'root' })
@@ -34,6 +41,7 @@ export class DecisionSessionService {
   readonly totalAiReplies = signal<number>(this.loadReplyCount());
   readonly repliesUntilNextGem = computed(() => 3 - (this.totalAiReplies() % 3));
   readonly history = signal<SavedConversation[]>(this.loadHistory());
+  readonly counselorChoices = signal<MbtiArchetype[]>(this.loadCounselorChoices());
 
   readonly stage = signal<SessionStage>('home');
   readonly chatReturnStage = signal<'home' | 'conclusion'>('home');
@@ -60,13 +68,49 @@ export class DecisionSessionService {
     () => this.stageHistory().length > 0 || this.stageSnapshots().length > 0
   );
 
+  readonly counselorStats = computed<CounselorStatItem[]>(() => {
+    const choices = this.counselorChoices();
+    const total = choices.length;
+    if (total === 0) {
+      return [];
+    }
+
+    const counts = new Map<MbtiArchetype, number>();
+    for (const mbti of choices) {
+      counts.set(mbti, (counts.get(mbti) ?? 0) + 1);
+    }
+
+    const personaMap = new Map<MbtiArchetype, PersonaProfile>(
+      ALL_16_PERSONAS.map((p) => [p.mbti, p])
+    );
+
+    const stats: CounselorStatItem[] = [];
+    counts.forEach((count, mbti) => {
+      const persona = personaMap.get(mbti);
+      if (!persona) return;
+      stats.push({
+        persona,
+        count,
+        percentage: Math.round((count / total) * 100),
+      });
+    });
+
+    return stats.sort((a, b) => b.count - a.count || a.persona.mbti.localeCompare(b.persona.mbti));
+  });
+
   private councilPersonas: PersonaProfile[] = [];
 
   login(rawName: string, rawEmail: string): void {
     const email = rawEmail.trim();
     if (!email) return;
     const name = rawName.trim() || email.split('@')[0];
-    const user: UserAccount = { name, email };
+    const existing = this.currentUser();
+    const user: UserAccount = {
+      name,
+      email,
+      mbti: existing?.email === email ? existing.mbti : undefined,
+      avatarUrl: existing?.email === email ? existing.avatarUrl : undefined,
+    };
     this.currentUser.set(user);
     localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(user));
     this.stage.set('home');
@@ -78,6 +122,22 @@ export class DecisionSessionService {
     this.stage.set('home');
   }
 
+  setUserMbti(mbti: MbtiArchetype): void {
+    const user = this.currentUser();
+    if (!user) return;
+    const updated: UserAccount = { ...user, mbti };
+    this.currentUser.set(updated);
+    localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(updated));
+  }
+
+  setUserAvatar(avatarUrl: string | undefined): void {
+    const user = this.currentUser();
+    if (!user) return;
+    const updated: UserAccount = { ...user, avatarUrl };
+    this.currentUser.set(updated);
+    localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(updated));
+  }
+
   addGems(amount: number): void {
     const updated = Math.max(0, this.gems() + amount);
     this.gems.set(updated);
@@ -87,6 +147,11 @@ export class DecisionSessionService {
   goHome(): void {
     this.allDiscarded.set(false);
     this.stage.set('home');
+  }
+
+  openProfile(): void {
+    this.allDiscarded.set(false);
+    this.stage.set('profile');
   }
 
   leaveChat(): void {
@@ -371,6 +436,10 @@ export class DecisionSessionService {
       },
     ];
 
+    const updatedChoices = [...this.counselorChoices(), option.persona.mbti];
+    this.counselorChoices.set(updatedChoices);
+    localStorage.setItem(STORAGE_COUNSELOR_CHOICES_KEY, JSON.stringify(updatedChoices));
+
     this.selectedConclusion.set(option);
     this.messages.set(initialMessages);
     this.activeConversationId.set(convId);
@@ -482,6 +551,17 @@ export class DecisionSessionService {
     try {
       const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
       return raw ? (JSON.parse(raw) as SavedConversation[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private loadCounselorChoices(): MbtiArchetype[] {
+    try {
+      const raw = localStorage.getItem(STORAGE_COUNSELOR_CHOICES_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as MbtiArchetype[]) : [];
     } catch {
       return [];
     }

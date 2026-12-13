@@ -1,5 +1,4 @@
-import { Component, computed, HostListener, inject, input, output, signal } from '@angular/core';
-import { DecisionSessionService } from '../core/services/decision-session.service';
+import { Component, computed, HostListener, input, output, signal } from '@angular/core';
 
 export interface LanguageOption {
   code: string;
@@ -12,8 +11,6 @@ export interface LanguageOption {
   templateUrl: './settings-modal.component.html',
 })
 export class SettingsModalComponent {
-  readonly session = inject(DecisionSessionService);
-
   readonly isOpen = input.required<boolean>();
   readonly currentLanguage = input<string>('en');
   readonly languages = input<LanguageOption[]>([
@@ -62,11 +59,5 @@ export class SettingsModalComponent {
   handleClose(): void {
     this.languageListOpen.set(false);
     this.closeModal.emit();
-  }
-
-  handleLogout(): void {
-    this.languageListOpen.set(false);
-    this.closeModal.emit();
-    this.session.logout();
   }
 }

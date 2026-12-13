@@ -10,6 +10,13 @@
     class="flex max-w-sm flex-col items-center">
     <div class="mb-8 flex h-14 w-14 items-center justify-center text-champagne">
       @switch (stage()) {
+        @case ('introduction') {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+        }
         @case ('exploration') {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="h-10 w-10">
             <circle cx="12" cy="12" r="9" />

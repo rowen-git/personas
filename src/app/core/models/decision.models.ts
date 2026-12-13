@@ -7,7 +7,15 @@ export type MbtiArchetype =
 export type PersonaFamily = 'Analysts' | 'Diplomats' | 'Sentinels' | 'Explorers';
 
 export type SwipeStage = 'exploration' | 'development' | 'comparison';
-export type SessionStage = 'home' | 'index' | 'triage' | SwipeStage | 'conclusion' | 'continuation';
+export type SessionStage =
+  | 'home'
+  | 'interlude'
+  | 'index'
+  | 'profile'
+  | 'triage'
+  | SwipeStage
+  | 'conclusion'
+  | 'continuation';
 
 export interface PersonaProfile {
   mbti: MbtiArchetype;
@@ -51,6 +59,8 @@ export interface ChatMessage {
 export interface UserAccount {
   name: string;
   email: string;
+  mbti?: MbtiArchetype;
+  avatarUrl?: string;
 }
 
 export interface SavedConversation {

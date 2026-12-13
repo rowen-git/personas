@@ -1,0 +1,147 @@
+<section class="no-scrollbar flex h-full min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1 pb-4 pt-1">
+  @if (activeCategory(); as category) {
+  <div class="flex flex-1 flex-col gap-4">
+    <div class="border-b border-hairline pb-3">
+      <h2 class="font-serif text-xl font-normal text-ivory">
+        {{ category.title }}
+      </h2>
+    </div>
+
+    <div class="flex-1 space-y-3.5">
+      @for (field of category.fields; track field.key) {
+      <div class="space-y-1">
+        <div class="flex items-baseline justify-between gap-2">
+          <label class="block text-[10px] font-semibold uppercase tracking-[0.22em] text-ivory/65">
+            {{ field.label }}
+          </label>
+
+          @if (field.key === 'birthDate' && calculatedDraftAge() !== null) {
+          <span class="text-[11px] tabular-nums text-champagne">
+            {{ calculatedDraftAge() }} {{ calculatedDraftAge() === 1 ? 'year old' : 'years old' }}
+          </span>
+          }
+        </div>
+
+        <input [type]="field.type" [value]="draftValues()[field.key] ?? ''"
+          (input)="updateFieldDraft(field.key, $any($event.target).value)" [placeholder]="field.placeholder"
+          class="w-full border-b border-hairline bg-transparent py-1.5 text-xs text-ivory placeholder:text-ivory/30 focus:border-champagne focus:outline-none scheme-dark" />
+      </div>
+      }
+    </div>
+  </div>
+  } @else {
+  <div class="flex flex-col items-center border-b border-hairline pb-4 text-center">
+    <label
+      class="group relative flex h-16 w-16 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-champagne/45 bg-velvet transition-colors hover:border-champagne">
+      @if (session.currentUser()?.avatarUrl; as avatarUrl) {
+      <img [src]="avatarUrl" [alt]="session.currentUser()?.name || 'Profile'" class="h-full w-full object-cover" />
+      } @else {
+      <span class="font-serif text-xl tracking-[0.14em] text-champagne">
+        {{ userInitials() }}
+      </span>
+      }
+      <input type="file" accept="image/*" class="hidden" (change)="onAvatarSelected($event)" />
+    </label>
+
+    <h2 class="mt-2.5 font-serif text-xl font-normal text-ivory">
+      {{ session.currentUser()?.name }}
+    </h2>
+    <p class="mt-0.5 text-[11px] text-ivory/45">
+      {{ session.currentUser()?.email }}
+    </p>
+
+    @if (userPersona(); as ownPersona) {
+    <span class="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.28em] text-champagne">
+      {{ ownPersona.mbti }} · {{ ownPersona.title }}
+    </span>
+    }
+  </div>
+
+  <div class="border-b border-hairline">
+    <div class="divide-y divide-hairline">
+      <button type="button" (click)="openCategoryEditor(categories[0])"
+        class="group flex w-full cursor-pointer items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-white/2">
+        <div class="min-w-0 space-y-0.5">
+          <h3 class="font-serif text-[17px] font-normal text-ivory transition-colors group-hover:text-champagne">
+            Help the Council understand you.
+          </h3>
+          <p class="text-[11px] leading-snug text-ivory/50">
+            Key details about your life and background so advice fits your reality.
+          </p>
+        </div>
+      </button>
+
+      <button type="button" (click)="startMbtiTest.emit()"
+        class="group flex w-full cursor-pointer items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-white/2">
+        <div class="min-w-0 space-y-0.5">
+          <h3 class="font-serif text-[17px] font-normal text-ivory transition-colors group-hover:text-champagne">
+            {{ userPersona() ? ownArchetypeLine() : 'Wanna know your MBTI?' }}
+          </h3>
+          <p class="text-[11px] leading-snug text-ivory/50">
+            {{ userPersona() ? 'Retake the test to update your archetype.' : 'Discover which archetype mirrors your
+            natural lens.' }}
+          </p>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <div class="flex min-h-0 flex-1 flex-col">
+    <div class="flex items-baseline justify-between border-b border-hairline/60 pb-2">
+  <h3 class="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-champagne">
+    Most chosen Personas
+  </h3>
+  <span class="text-[11px] tabular-nums text-ivory/40">
+    {{ totalVerdicts() }} {{ totalVerdicts() === 1 ? 'choice' : 'choices' }}
+  </span>
+</div>
+
+    @if (session.counselorStats().length === 0) {
+    <div class="flex flex-1 flex-col items-center justify-center py-6 text-center">
+      <p class="font-serif text-base italic text-ivory/55">No final choices yet.</p>
+    </div>
+    } @else {
+    <div class="divide-y divide-hairline/70">
+      @for (stat of session.counselorStats(); track stat.persona.mbti) {
+      <div class="py-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <div class="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/15 bg-velvet">
+              @if (stat.persona.avatarUrl) {
+              <img [src]="stat.persona.avatarUrl" [alt]="stat.persona.title" draggable="false"
+                (load)="$any($event.target).style.display = ''"
+                (error)="$any($event.target).src.endsWith('.png') ? ($any($event.target).src = '/' + stat.persona.mbti + '.jpg') : ($any($event.target).style.display = 'none')"
+                class="h-full w-full object-cover object-top" />
+              }
+            </div>
+
+            <div class="min-w-0">
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-serif text-[15px] text-ivory">
+                  {{ stat.persona.title }}
+                </span>
+                <span class="text-[10px] font-semibold uppercase tracking-[0.22em] text-champagne/80">
+                  {{ stat.persona.mbti }}
+                </span>
+              </div>
+              <p class="text-[11px] text-ivory/40">
+                {{ stat.count }} {{ stat.count === 1 ? 'time' : 'times' }}
+              </p>
+            </div>
+          </div>
+
+          <span class="shrink-0 font-sans text-xs font-medium tabular-nums tracking-[0.08em] text-champagne">
+            {{ stat.percentage }}%
+          </span>
+        </div>
+
+        <div class="mt-1.5 h-0.5 w-full overflow-hidden bg-white/10">
+          <div class="h-full bg-champagne transition-all duration-300" [style.width.%]="stat.percentage"></div>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </div>
+  }
+</section>
